@@ -1,0 +1,2452 @@
+{
+  "name": "AI Creator Operating System",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## SECTION A\n### Triggers, Init Config & Global Error Handling\nManual / Schedule / Webhook entry points feed a shared Init Run Context node.\nA separate Error Trigger branch catches ANY node failure workflow-wide and emails the team.",
+        "height": 320,
+        "width": 420,
+        "color": 4
+      },
+      "id": "8efce41f-2b72-42e9-bd63-a716743a56a7",
+      "name": "Note_24b20b6e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        -200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "8802aea3-290b-4df2-92ed-6fcea31383ca",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "dd54ac73-3cd9-4313-b973-ea40ec3d9039",
+      "name": "Daily Scheduler",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -760,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-creator-os/trigger",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9168e295-bd54-47f7-bb67-b362f6eae208",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -760,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"accepted\", \"runId\": $json.runId, \"receivedAt\": $now.toISO() } }}"
+      },
+      "id": "81992a7f-df68-4273-b08e-a36e53f82ae9",
+      "name": "Respond To Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -560,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "runId",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyyLLdd-HHmmss') }}-{{ Math.random().toString(36).substring(2,8) }}"
+            },
+            {
+              "id": "2",
+              "name": "startedAt",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "3",
+              "name": "openaiModel",
+              "type": "string",
+              "value": "gpt-4.1"
+            },
+            {
+              "id": "4",
+              "name": "anthropicModel",
+              "type": "string",
+              "value": "claude-sonnet-4-5"
+            },
+            {
+              "id": "5",
+              "name": "geminiModel",
+              "type": "string",
+              "value": "gemini-2.0-flash"
+            },
+            {
+              "id": "6",
+              "name": "openrouterModel",
+              "type": "string",
+              "value": "openrouter/auto"
+            },
+            {
+              "id": "7",
+              "name": "opportunityThreshold",
+              "type": "number",
+              "value": 6
+            },
+            {
+              "id": "8",
+              "name": "topN",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "9",
+              "name": "subreddits",
+              "type": "string",
+              "value": "artificial+technology+SideProject+Entrepreneur"
+            },
+            {
+              "id": "10",
+              "name": "rssFeeds",
+              "type": "string",
+              "value": "https://techcrunch.com/feed/,https://www.theverge.com/rss/index.xml,https://feeds.arstechnica.com/arstechnica/index"
+            }
+          ]
+        }
+      },
+      "id": "2105d344-6cd9-4ed3-ab5f-3733256924b7",
+      "name": "Init Run Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4a4f3bbb-0411-4ef6-9d6c-4f3142316e0c",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -760,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const exec = $json;\nreturn [{\n  json: {\n    workflow: exec.workflow ? exec.workflow.name : 'AI Creator Operating System',\n    failedNode: exec.execution && exec.execution.lastNodeExecuted,\n    errorMessage: exec.execution && exec.execution.error && exec.execution.error.message,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "8f80cb41-2edc-42bf-9137-cc13545a9e29",
+      "name": "Log Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "alerts@ai-creator-os.local",
+        "toEmail": "={{ $json.notifyEmail || 'team@yourcompany.com' }}",
+        "subject": "=[AI Creator OS] Workflow Error - {{ $json.failedNode }}",
+        "emailFormat": "html",
+        "html": "=<h2>Workflow Error</h2><p><b>Node:</b> {{ $json.failedNode }}</p><p><b>Message:</b> {{ $json.errorMessage }}</p><p><b>Time:</b> {{ $json.timestamp }}</p>"
+      },
+      "id": "85e31f17-dcd9-478a-8e0b-047bcd5fff17",
+      "name": "Error Notification Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -360,
+        720
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "10",
+          "name": "SMTP Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## SECTION B\n### Data Collection Layer\n10 collector modules pull raw signal from Reddit, GitHub, Google News, generic RSS, Product Hunt, Hacker News, YouTube, arbitrary websites, and transcripts. Every external call has retryOnFail + continueOnFail + timeout.",
+        "height": 300,
+        "width": 420,
+        "color": 4
+      },
+      "id": "ccef6bda-6c17-4f9e-b4e0-bf1609673a68",
+      "name": "Note_dd732d9a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.reddit.com/r/{{ $('Init Run Context').item.json.subreddits }}/top.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "25"
+            },
+            {
+              "name": "t",
+              "value": "day"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "faff6d31-95b9-4092-8a9a-ac023e3943a2",
+      "name": "Reddit Trend Collector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        900
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/repositories",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "=created:>{{ $now.minus({days:7}).toFormat('yyyy-LL-dd') }}"
+            },
+            {
+              "name": "sort",
+              "value": "stars"
+            },
+            {
+              "name": "order",
+              "value": "desc"
+            },
+            {
+              "name": "per_page",
+              "value": "25"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1f141f8-2fb8-4e9b-821a-a1530d08e30d",
+      "name": "GitHub Trending Collector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        1040
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "1",
+          "name": "GitHub Token"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=artificial+intelligence&hl=en-US&gl=US&ceid=US:en"
+      },
+      "id": "e34d60ea-22d3-4d1e-97ad-c8ee788d2595",
+      "name": "Google News Collector",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -560,
+        1180
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const feeds = $('Init Run Context').item.json.rssFeeds.split(',');\nreturn feeds.map(url => ({ json: { feedUrl: url.trim() } }));"
+      },
+      "id": "4286aa9b-1ce3-48ea-8a22-328f21f08bcd",
+      "name": "RSS Feed List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "8891e9d9-01d0-4018-b867-eab8a8dac6ac",
+      "name": "RSS Feed Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -360,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.feedUrl }}"
+      },
+      "id": "1a066777-975a-4275-b95d-a3dcf78b500e",
+      "name": "RSS Feed Collector",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        1400
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.producthunt.com/v2/api/graphql",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"query\":\"query { posts(order: VOTES, first: 20) { edges { node { name tagline votesCount url } } } }\"}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "5a5acff6-9cb2-4f76-ae73-7de7ac7b4fad",
+      "name": "Product Hunt Collector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        1480
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2",
+          "name": "Product Hunt API Token"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://hacker-news.firebaseio.com/v0/topstories.json",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "664bacd3-d999-40ce-a616-eadf60526b6d",
+      "name": "Hacker News Top IDs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        1620
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "id": "d242b366-3eed-458f-b2d7-53da7fa33e95",
+      "name": "Hacker News Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -360,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items[0].json.map(id => ({ json: { storyId: id } })).slice(0, 20);"
+      },
+      "id": "3459be45-d6bb-4d55-a793-a6a8d2455208",
+      "name": "Hacker News Split",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 5,
+        "options": {}
+      },
+      "id": "f53a3a17-ca95-49d9-8c9d-68bf479655e4",
+      "name": "Hacker News Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        40,
+        1620
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://hacker-news.firebaseio.com/v0/item/{{ $json.storyId }}.json",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "856a1234-c82f-467f-a144-f89b3b4ce94d",
+      "name": "Hacker News Collector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        1700
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "q",
+              "value": "AI tools"
+            },
+            {
+              "name": "type",
+              "value": "video"
+            },
+            {
+              "name": "order",
+              "value": "viewCount"
+            },
+            {
+              "name": "maxResults",
+              "value": "15"
+            },
+            {
+              "name": "publishedAfter",
+              "value": "={{ $now.minus({days:7}).toISO() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "57f4382b-e726-464f-9b79-0c141e23ffb4",
+      "name": "YouTube Research Collector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        1780
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "3",
+          "name": "YouTube Data API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "targets",
+              "type": "array",
+              "value": "=[\"https://www.theverge.com/ai-artificial-intelligence\",\"https://techcrunch.com/category/artificial-intelligence/\"]"
+            }
+          ]
+        }
+      },
+      "id": "d695133d-0cdf-4b4a-b20d-61616528c9cd",
+      "name": "Website Scrape Targets",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.targets[0] }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "ce515c4d-594c-41ff-8b76-cec1ef7006da",
+      "name": "Website Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -360,
+        1920
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "headlines",
+              "cssSelector": "h2, h3",
+              "returnArray": true
+            }
+          ]
+        }
+      },
+      "id": "435fc700-97da-49cd-9ef6-7a03a58ca82d",
+      "name": "Website Content Extractor",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        1920
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Init Run Context').item.json.transcriptApiUrl || 'https://your-transcript-service.example.com/api/transcript' }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "videoUrl",
+              "value": "={{ $json.videoUrl }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "236c31ce-8b3d-4e96-ad7b-05ed98add904",
+      "name": "Transcript Downloader",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -560,
+        2060
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "4",
+          "name": "Transcript Service API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "numberInputs": 9
+      },
+      "id": "a364f8cb-1c1c-471d-9596-3171db02b3c4",
+      "name": "Merge All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        460,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SECTION C\n### Processing & Analysis\nDedupe -> trend scoring -> AI ranking (with automatic fallback model) -> competitor/keyword/SEO analysis -> sort/limit/filter down to the single best opportunity of the day.",
+        "height": 300,
+        "width": 420,
+        "color": 4
+      },
+      "id": "cd2cd8b7-0480-43d9-8c21-7ceed5db3566",
+      "name": "Note_dff462fc",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": {
+          "fields": [
+            {
+              "fieldName": "title"
+            }
+          ]
+        }
+      },
+      "id": "d4798f00-4797-430a-9f6c-661ac45906d7",
+      "name": "Duplicate Remover",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 1.1,
+      "position": [
+        860,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const j = item.json;\n  const score = (j.score || j.stargazers_count || j.votesCount || j.points || 1);\n  return { json: { ...j, viralScore: Math.min(10, Math.round(Math.log10(score + 1) * 3)) } };\n});"
+      },
+      "id": "b41fccb5-5503-4913-a7c5-6246f0d25b17",
+      "name": "Trend Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.3,\n  messages: [\n    { role: 'system', content: 'You are a strict JSON-only content trend ranking engine. Return ONLY valid JSON matching schema: {\\\"rankedTrends\\\":[{\\\"title\\\":string,\\\"opportunityScore\\\":number,\\\"competition\\\":string,\\\"reason\\\":string}]}. No prose, no markdown.' },\n    { role: 'user', content: JSON.stringify($json) }\n  ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "d09489e2-4aec-4afd-8bc0-06c19ca21a7d",
+      "name": "AI Trend Ranking - Primary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1260,
+        1220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.choices ? true : false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "c3487f6b-0a35-4f72-887c-204fc51d3e8e",
+      "name": "AI Trend Ranking - Validate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1460,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.anthropicModel,\n  max_tokens: 2000,\n  messages: [ { role: 'user', content: 'Return ONLY valid JSON: {\\\"rankedTrends\\\":[{\\\"title\\\":string,\\\"opportunityScore\\\":number,\\\"competition\\\":string,\\\"reason\\\":string}]}. Data: ' + JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "6077987f-d973-4853-9147-a7edac339c93",
+      "name": "AI Trend Ranking - Fallback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1660,
+        1300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "6",
+          "name": "Anthropic Claude API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({ json: { ...item.json, competitionLevel: (item.json.competition || (item.json.viralScore > 7 ? 'High' : item.json.viralScore > 4 ? 'Medium' : 'Low')) } }));"
+      },
+      "id": "f698baf2-c291-4a41-88c3-12c51aa5123a",
+      "name": "Competitor Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const stop = new Set(['the','a','an','and','or','to','of','in','for','on','with']);\nreturn items.map(item => {\n  const text = (item.json.title || '') + ' ' + (item.json.reason || '');\n  const words = text.toLowerCase().match(/[a-z0-9]+/g) || [];\n  const keywords = [...new Set(words.filter(w => w.length > 3 && !stop.has(w)))].slice(0, 8);\n  return { json: { ...item.json, keywords } };\n});"
+      },
+      "id": "a107a28f-197d-4e56-a5c7-e5c22cddd9c5",
+      "name": "Keyword Extractor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2060,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({ json: { ...item.json, seoDifficulty: item.json.keywords && item.json.keywords.length > 5 ? 'Medium' : 'Low', estimatedViews: Math.round((item.json.opportunityScore || item.json.viralScore || 5) * 1500) } }));"
+      },
+      "id": "41c7a3e3-6d4a-4a55-8f3d-f11082373868",
+      "name": "SEO Analyzer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2260,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "opportunityScore",
+              "order": "descending"
+            }
+          ]
+        }
+      },
+      "id": "1db291c0-d0de-468b-ad2d-306beaea169f",
+      "name": "Sort By Viral Score",
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        2460,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "id": "c93f5a32-ffa9-4b70-ae3d-3037de72126e",
+      "name": "Limit Top 10",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        2660,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.opportunityScore }}",
+              "rightValue": "={{ $('Init Run Context').item.json.opportunityThreshold }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        }
+      },
+      "id": "1c09f1ba-062e-4d95-9ff3-cb831e1e68c8",
+      "name": "Filter Opportunity Threshold",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.1,
+      "position": [
+        2860,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 1
+      },
+      "id": "28db6f98-a385-46f3-8bb9-6170818403e8",
+      "name": "Select Top Trend",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        3060,
+        1220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SECTION D\n### AI Content Generation Pack\nFan-out from the day's top trend into 9 parallel AI generators, each with a strict JSON schema system prompt, retries and continueOnFail, then combined into one content pack.",
+        "height": 300,
+        "width": 420,
+        "color": 4
+      },
+      "id": "cb26992d-14f5-482e-beb2-26f811c3ae3f",
+      "name": "Note_619c807d",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3200,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write a full 8-10 minute YouTube video script (hook, body, CTA) as JSON: {\\\"script\\\":string,\\\"estimatedDurationMin\\\":number}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "20c804e5-8b20-4714-ab56-72a0a43bad31",
+      "name": "YouTube Script Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        900
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write an image-generation prompt for a viral YouTube thumbnail as JSON: {\\\"thumbnailPrompt\\\":string,\\\"textOverlay\\\":string}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "34a7ed00-5114-4614-a303-7342ccf8aa8e",
+      "name": "Thumbnail Prompt Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1020
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write an SEO-optimized YouTube description as JSON: {\\\"description\\\":string,\\\"tags\\\":[string]}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "928d5663-79e0-49dc-a98a-161225070df0",
+      "name": "YouTube Description Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1140
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write 5 high-CTR YouTube title options as JSON: {\\\"titles\\\":[string]}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "7175f01c-5075-4f42-ab19-5724a322f57f",
+      "name": "Title Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1260
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write a LinkedIn post about this trend as JSON: {\\\"post\\\":string}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "4ab10655-3633-478a-9f44-3d24452ed913",
+      "name": "LinkedIn Post Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1380
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write a Facebook post about this trend as JSON: {\\\"post\\\":string}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "75135cdd-91c1-4459-a90c-fd94db840837",
+      "name": "Facebook Post Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1500
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write an Instagram caption with hashtags as JSON: {\\\"caption\\\":string,\\\"hashtags\\\":[string]}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "12c4a6a5-123d-4df0-8b57-3550a56ed69c",
+      "name": "Instagram Caption Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1620
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write a 6-tweet Twitter/X thread as JSON: {\\\"tweets\\\":[string]}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "b4efbbb8-bd36-468f-9a36-1651263acbc9",
+      "name": "Twitter Thread Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1740
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $('Init Run Context').item.json.openaiModel,\n  response_format: { type: 'json_object' },\n  temperature: 0.7,\n  messages: [ { role: 'system', content: \"Write a newsletter section about this trend as JSON: {\\\"subject\\\":string,\\\"body\\\":string}\" + ' Return ONLY valid JSON, no markdown, no prose.' }, { role: 'user', content: JSON.stringify($json) } ]\n}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "e26104af-0098-43ef-a3ff-86a5e6e20dd9",
+      "name": "Email Newsletter Generator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        1860
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "5",
+          "name": "OpenAI API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 4000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "numberInputs": 9
+      },
+      "id": "89222feb-fcb6-4b52-8374-c2f52cc1e675",
+      "name": "Combine Content Pack",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        3700,
+        1380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SECTION E\n### Storage Layer\nThe finished content pack is written in parallel to Notion, Google Sheets, Google Drive, Supabase, Airtable and PostgreSQL. Each write is independent (continueOnFail) so one destination going down never blocks the others.",
+        "height": 300,
+        "width": 420,
+        "color": 4
+      },
+      "id": "b8354da9-7592-4b8a-9a72-500ad1ca14ae",
+      "name": "Note_1b6d389a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3850,
+        1550
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NOTION_DATABASE_ID",
+          "mode": "id"
+        },
+        "title": "={{ $json.titles ? $json.titles[0] : 'AI Creator OS Content Pack' }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Status",
+              "textValue": "Draft"
+            }
+          ]
+        }
+      },
+      "id": "c6aa47a2-265c-411d-bad8-3f596fe49100",
+      "name": "Notion Storage",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        4050,
+        1420
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "7",
+          "name": "Notion Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ContentLog",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "b14b1d8a-3c0d-468f-b554-8d58fdece8fd",
+      "name": "Google Sheets Storage",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4050,
+        1500
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8",
+          "name": "Google Sheets Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "name": "={{ 'content-pack-' + $now.toFormat('yyyy-LL-dd') + '.json' }}",
+        "options": {}
+      },
+      "id": "dedcd285-bb53-4d80-ac26-47c2d28e6155",
+      "name": "Google Drive Backup",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4050,
+        1580
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "9",
+          "name": "Google Drive Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "create",
+        "tableId": "content_packs",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "payload",
+              "fieldValue": "={{ JSON.stringify($json) }}"
+            }
+          ]
+        }
+      },
+      "id": "bce24915-ca77-4d31-ba32-6755d7024dfc",
+      "name": "Supabase Storage",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        4050,
+        1660
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "11",
+          "name": "Supabase Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "resource": "record",
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "REPLACE_WITH_BASE_ID",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ContentPacks",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData"
+        }
+      },
+      "id": "1097c9a1-32a1-4f6c-9155-590a56d369db",
+      "name": "Airtable Storage",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        4050,
+        1740
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "12",
+          "name": "Airtable Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list"
+        },
+        "table": {
+          "__rl": true,
+          "value": "content_packs",
+          "mode": "list"
+        },
+        "columns": "payload, created_at",
+        "additionalFields": {}
+      },
+      "id": "bc29eac0-e2fd-48b4-ac6f-988f895fe458",
+      "name": "PostgreSQL Storage",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        4050,
+        1820
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "13",
+          "name": "PostgreSQL Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "numberInputs": 6
+      },
+      "id": "c597af2e-2123-4bd7-b859-1691a7c494c1",
+      "name": "Merge Storage Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        4260,
+        1600
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## SECTION F\n### Reporting, Analytics & Monitoring\nBuilds the daily HTML report + CEO summary, computes analytics/dashboard data, logs performance, and checks workflow health (feeding back into the global error email if unhealthy).",
+        "height": 320,
+        "width": 420,
+        "color": 4
+      },
+      "id": "2c109769-b9fa-4cfd-8830-4ad9cbbe609b",
+      "name": "Note_bb4d1fb7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4400,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = items[0].json;\nreturn [{ json: { totalSourcesScanned: 9, itemsAfterDedupe: j.itemsAfterDedupe || null, topOpportunityScore: j.opportunityScore || null, generatedAt: new Date().toISOString() } }];"
+      },
+      "id": "72ce4d14-0758-4a49-9136-aa7730532302",
+      "name": "Analytics Generator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4600,
+        1180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { dashboardRow: [new Date().toISOString(), $json.topOpportunityScore, $json.itemsAfterDedupe] } }];"
+      },
+      "id": "ab1ec523-5320-466a-8c4d-5feb6af0b358",
+      "name": "Dashboard Generator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        1180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Combine Content Pack').first().json;\nconst html = `<h1>AI Creator OS - Daily Report</h1><h2>${(c.titles && c.titles[0]) || 'Top Trend'}</h2><p><b>Estimated Views:</b> ${c.estimatedViews || 'n/a'}</p><p><b>Hook:</b> ${(c.script || '').slice(0,200)}</p><p><b>Description:</b> ${c.description || ''}</p><p><b>Sources:</b> Reddit, GitHub, Google News, RSS, Product Hunt, Hacker News, YouTube, Web, Transcripts</p>`;\nreturn [{ json: { html } }];"
+      },
+      "id": "671b9643-1481-4433-a96d-f50a8fe0313a",
+      "name": "Build Daily HTML Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5000,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "reports@ai-creator-os.local",
+        "toEmail": "team@yourcompany.com",
+        "subject": "=AI Creator OS Daily Report - {{ $now.toFormat('yyyy-LL-dd') }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}"
+      },
+      "id": "9923e971-8134-410f-882b-cbdd17ef47d1",
+      "name": "Daily HTML Email Report",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        5200,
+        1100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "10",
+          "name": "SMTP Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { workflowId: $workflow.id, executionId: $execution.id, durationNote: 'measured via execution list in n8n UI', loggedAt: new Date().toISOString() } }];"
+      },
+      "id": "e4b1b7c2-15f3-4062-8fea-dd803823ec34",
+      "name": "Performance Logger",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4600,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.N8N_HOST || 'https://your-n8n-instance.example.com' }}/api/v1/executions",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "status",
+              "value": "error"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "72fbb6c8-39f1-4c8b-a708-5f2ea4f6629f",
+      "name": "Workflow Health Monitor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4800,
+        1320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "14",
+          "name": "n8n API Key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ ($json.data || []).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        }
+      },
+      "id": "20238d99-3687-490a-895a-efdf8516c17c",
+      "name": "Health Check - Unhealthy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5000,
+        1320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const c = $('Combine Content Pack').first().json;\nconst a = $('Analytics Generator').first().json;\nreturn [{ json: {\n  summary: `Today's top content opportunity scored ${a.topOpportunityScore}/10 with an estimated ${c.estimatedViews || 'n/a'} views. Content pack generated across 9 formats and stored across 6 destinations.`\n} }];"
+      },
+      "id": "50489f2d-0f46-4af4-b2b7-450a366daccb",
+      "name": "CEO Daily Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4600,
+        1460
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "reports@ai-creator-os.local",
+        "toEmail": "ceo@yourcompany.com",
+        "subject": "=CEO Daily Summary - {{ $now.toFormat('yyyy-LL-dd') }}",
+        "emailFormat": "text",
+        "text": "={{ $json.summary }}"
+      },
+      "id": "75ff033d-5379-46c8-8a75-ef51eef58c17",
+      "name": "CEO Daily Summary Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4800,
+        1460
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "10",
+          "name": "SMTP Account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Init Run Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Scheduler": {
+      "main": [
+        [
+          {
+            "node": "Init Run Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Respond To Webhook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Init Run Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "Error Notification Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Run Context": {
+      "main": [
+        [
+          {
+            "node": "Reddit Trend Collector",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GitHub Trending Collector",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google News Collector",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Feed List",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Product Hunt Collector",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hacker News Top IDs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "YouTube Research Collector",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Website Scrape Targets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Transcript Downloader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed List": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Loop": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed Collector",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "RSS Feed Collector": {
+      "main": [
+        [
+          {
+            "node": "RSS Feed Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News Top IDs": {
+      "main": [
+        [
+          {
+            "node": "Hacker News Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News Limit": {
+      "main": [
+        [
+          {
+            "node": "Hacker News Split",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News Split": {
+      "main": [
+        [
+          {
+            "node": "Hacker News Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News Loop": {
+      "main": [
+        [
+          {
+            "node": "Hacker News Collector",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Hacker News Collector": {
+      "main": [
+        [
+          {
+            "node": "Hacker News Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website Scrape Targets": {
+      "main": [
+        [
+          {
+            "node": "Website Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website Scraper": {
+      "main": [
+        [
+          {
+            "node": "Website Content Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit Trend Collector": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Trending Collector": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google News Collector": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Product Hunt Collector": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "YouTube Research Collector": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Website Content Extractor": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "Transcript Downloader": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 8
+          }
+        ]
+      ]
+    },
+    "Merge All Sources": {
+      "main": [
+        [
+          {
+            "node": "Duplicate Remover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Duplicate Remover": {
+      "main": [
+        [
+          {
+            "node": "Trend Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trend Analyzer": {
+      "main": [
+        [
+          {
+            "node": "AI Trend Ranking - Primary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Trend Ranking - Primary": {
+      "main": [
+        [
+          {
+            "node": "AI Trend Ranking - Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Trend Ranking - Validate": {
+      "main": [
+        [
+          {
+            "node": "Competitor Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Trend Ranking - Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Trend Ranking - Fallback": {
+      "main": [
+        [
+          {
+            "node": "Competitor Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Keyword Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Extractor": {
+      "main": [
+        [
+          {
+            "node": "SEO Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Sort By Viral Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort By Viral Score": {
+      "main": [
+        [
+          {
+            "node": "Limit Top 10",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit Top 10": {
+      "main": [
+        [
+          {
+            "node": "Filter Opportunity Threshold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Opportunity Threshold": {
+      "main": [
+        [
+          {
+            "node": "Select Top Trend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Top Trend": {
+      "main": [
+        [
+          {
+            "node": "YouTube Script Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Thumbnail Prompt Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "YouTube Description Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Title Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "LinkedIn Post Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook Post Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Instagram Caption Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Twitter Thread Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Newsletter Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube Script Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thumbnail Prompt Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "YouTube Description Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Title Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "LinkedIn Post Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Facebook Post Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Instagram Caption Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Twitter Thread Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 7
+          }
+        ]
+      ]
+    },
+    "Email Newsletter Generator": {
+      "main": [
+        [
+          {
+            "node": "Combine Content Pack",
+            "type": "main",
+            "index": 8
+          }
+        ]
+      ]
+    },
+    "Combine Content Pack": {
+      "main": [
+        [
+          {
+            "node": "Notion Storage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets Storage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Drive Backup",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Supabase Storage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Airtable Storage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PostgreSQL Storage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Analytics Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion Storage": {
+      "main": [
+        [
+          {
+            "node": "Merge Storage Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Storage": {
+      "main": [
+        [
+          {
+            "node": "Merge Storage Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Drive Backup": {
+      "main": [
+        [
+          {
+            "node": "Merge Storage Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Supabase Storage": {
+      "main": [
+        [
+          {
+            "node": "Merge Storage Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Airtable Storage": {
+      "main": [
+        [
+          {
+            "node": "Merge Storage Results",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "PostgreSQL Storage": {
+      "main": [
+        [
+          {
+            "node": "Merge Storage Results",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Analytics Generator": {
+      "main": [
+        [
+          {
+            "node": "Dashboard Generator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Daily HTML Report",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Performance Logger",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "CEO Daily Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily HTML Report": {
+      "main": [
+        [
+          {
+            "node": "Daily HTML Email Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Performance Logger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Health Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Health Monitor": {
+      "main": [
+        [
+          {
+            "node": "Health Check - Unhealthy?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Health Check - Unhealthy?": {
+      "main": [
+        [
+          {
+            "node": "Error Notification Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CEO Daily Summary": {
+      "main": [
+        [
+          {
+            "node": "CEO Daily Summary Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,18 @@
+name: Validate workflow JSON
+
+on:
+  push:
+    paths:
+      - "workflow/*.json"
+  pull_request:
+    paths:
+      - "workflow/*.json"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON syntax
+        run: |
+          python3 -c "import json; json.load(open('workflow/ai-creator-operating-system.json')); print('valid JSON')"
