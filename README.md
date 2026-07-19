@@ -1,5 +1,7 @@
 <div align="center">
-
+ 
+<img width="1800" height="665" alt="Image" src="https://github.com/user-attachments/assets/3444370a-bae7-4397-8df6-b1cd7c89f06f" />
+ 
 # 🤖 AI Creator Operating System
 
 **A single, self-hosted n8n workflow that finds today's best content opportunity, writes a full 9-format content pack about it, stores it everywhere, and reports back to you — automatically, every day.**
