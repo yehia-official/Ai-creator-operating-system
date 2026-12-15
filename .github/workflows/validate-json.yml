@@ -16,6 +16,9 @@ on:
       - "scripts/validate_workflow.py"
       - "tests/**"
       - ".github/workflows/validate-json.yml"
+      - "docker-compose.yml"
+      - ".env.example"
+      - "docs/DOCKER.md"
 
 permissions:
   contents: read
