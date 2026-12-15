@@ -1,6 +1,6 @@
 <div align="center">
  
-<img width="1800" height="665" alt="Image" src="https://github.com/user-attachments/assets/3444370a-bae7-4397-8df6-b1cd7c89f06f" />
+<img width="1800" height="665" alt="AI Creator Operating System workflow architecture" src="https://github.com/user-attachments/assets/3444370a-bae7-4397-8df6-b1cd7c89f06f" />
  
 # 🤖 AI Creator Operating System
 
@@ -8,7 +8,6 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![n8n](https://img.shields.io/badge/built%20for-n8n-FF6D5A?logo=n8n&logoColor=white)](https://n8n.io)
-[![Status](https://img.shields.io/badge/status-active-brightgreen.svg)]()
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-blue.svg)](CONTRIBUTING.md)
 [![Workflow validation](https://github.com/yehia-official/Ai-creator-operating-system/actions/workflows/validate-json.yml/badge.svg)](https://github.com/yehia-official/Ai-creator-operating-system/actions/workflows/validate-json.yml)
 
