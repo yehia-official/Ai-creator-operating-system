@@ -1,5 +1,7 @@
 # Setup Guide
 
+This guide covers importing and configuring the workflow after n8n is available. For a persistent local n8n instance using Docker Compose, start with [DOCKER.md](DOCKER.md).
+
 ## 1. Import the workflow
 
 `n8n` → **Workflows** → **Import from File** → select `workflow/ai-creator-operating-system.json`.

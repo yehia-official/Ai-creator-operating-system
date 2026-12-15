@@ -7,12 +7,18 @@ on:
       - "scripts/validate_workflow.py"
       - "tests/**"
       - ".github/workflows/validate-json.yml"
+      - "docker-compose.yml"
+      - ".env.example"
+      - "docs/DOCKER.md"
   pull_request:
     paths:
       - "workflow/*.json"
       - "scripts/validate_workflow.py"
       - "tests/**"
       - ".github/workflows/validate-json.yml"
+      - "docker-compose.yml"
+      - ".env.example"
+      - "docs/DOCKER.md"
 
 permissions:
   contents: read
@@ -35,3 +41,6 @@ jobs:
 
       - name: Validate exported n8n workflow
         run: python3 scripts/validate_workflow.py
+
+      - name: Validate Docker Compose configuration
+        run: docker compose --env-file .env.example config --quiet

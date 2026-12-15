@@ -72,6 +72,8 @@ flowchart LR
 
 ```
 ai-creator-operating-system/
+├── .env.example
+├── docker-compose.yml
 ├── .github/
 │   └── workflows/
 │       └── validate-json.yml      ← automated workflow checks
@@ -80,8 +82,9 @@ ai-creator-operating-system/
 ├── workflow/
 │   └── ai-creator-operating-system.json   ← import this into n8n
 ├── docs/
-│   ├── SETUP.md          ← step-by-step setup + credentials table
-│   └── MODULES.md         ← what every one of the 40 modules does
+│   ├── SETUP.md          ← workflow credentials and configuration
+│   ├── DOCKER.md         ← persistent local n8n setup
+│   └── MODULES.md        ← what every one of the 40 modules does
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
@@ -94,7 +97,7 @@ ai-creator-operating-system/
 3. Follow **[docs/SETUP.md](docs/SETUP.md)** to create the required credentials (OpenAI, Claude, Notion, Google Sheets, etc.) and replace the 3 placeholder IDs (Notion database, Google Sheet, Airtable base)
 4. Activate the workflow, or hit **Manual Trigger** to test a single run
 
-## 🧩 The 40 modules
+## Run n8n locally with Docker\n\nA Docker Compose configuration is included for a persistent local n8n instance. Start with [docs/DOCKER.md](docs/DOCKER.md). The container setup does not automatically import, configure, or activate the workflow; follow the import and credential steps in [docs/SETUP.md](docs/SETUP.md) after n8n is running.\n\n## 🧩 The 40 modules
 
 See **[docs/MODULES.md](docs/MODULES.md)** for the full breakdown. High level:
 
@@ -127,7 +130,7 @@ GitHub Actions runs the same check when the workflow export, validator, or CI co
 
 ## 🛠 Built with
 
-Designed and engineered by **Yehia Mohammed** — Frontend Engineer & GenAI Product Builder.
+Designed and engineered by **Yehia Mohammed** — Software Engineer & AI Product Builder.
 
 ## 📄 License
 
