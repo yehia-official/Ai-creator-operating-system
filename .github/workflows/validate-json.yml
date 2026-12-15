@@ -1,18 +1,32 @@
-name: Validate workflow JSON
+name: Validate n8n workflow
 
 on:
   push:
     paths:
       - "workflow/*.json"
+      - "scripts/validate_workflow.py"
+      - ".github/workflows/validate-json.yml"
   pull_request:
     paths:
       - "workflow/*.json"
+      - "scripts/validate_workflow.py"
+      - ".github/workflows/validate-json.yml"
+
+permissions:
+  contents: read
 
 jobs:
   validate:
+    name: Structural workflow checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Validate JSON syntax
-        run: |
-          python3 -c "import json; json.load(open('workflow/ai-creator-operating-system.json')); print('valid JSON')"
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate workflow JSON and graph
+        run: python3 scripts/validate_workflow.py
