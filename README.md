@@ -10,6 +10,7 @@
 [![n8n](https://img.shields.io/badge/built%20for-n8n-FF6D5A?logo=n8n&logoColor=white)](https://n8n.io)
 [![Status](https://img.shields.io/badge/status-active-brightgreen.svg)]()
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-blue.svg)](CONTRIBUTING.md)
+[![Workflow validation](https://github.com/yehia-official/Ai-creator-operating-system/actions/workflows/validate-json.yml/badge.svg)](https://github.com/yehia-official/Ai-creator-operating-system/actions/workflows/validate-json.yml)
 
 </div>
 
@@ -72,11 +73,17 @@ flowchart LR
 
 ```
 ai-creator-operating-system/
+├── .github/
+│   └── workflows/
+│       └── validate-json.yml      ← automated workflow checks
+├── scripts/
+│   └── validate_workflow.py       ← validate the exported n8n graph
 ├── workflow/
 │   └── ai-creator-operating-system.json   ← import this into n8n
 ├── docs/
 │   ├── SETUP.md          ← step-by-step setup + credentials table
 │   └── MODULES.md         ← what every one of the 40 modules does
+├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
 ```
@@ -106,6 +113,18 @@ See **[docs/MODULES.md](docs/MODULES.md)** for the full breakdown. High level:
 - A self-hosted or cloud [n8n](https://n8n.io) instance (v1.x+)
 - API keys/accounts for whichever services you want active: OpenAI, Anthropic (Claude), Notion, Google (Sheets + Drive), Supabase, Airtable, PostgreSQL, an SMTP account
 - You don't need *all* of them — disconnect/delete any storage or AI branch you don't want to use
+
+## ✅ Automated validation
+
+The repository includes a dependency-free Python check that validates the exported workflow before it is merged. It checks JSON syntax, required trigger types, node IDs and names, code-node content, credential references, and every connection's source and destination.
+
+Run it locally:
+
+```bash
+python3 scripts/validate_workflow.py
+```
+
+GitHub Actions runs the same check when the workflow export, validator, or CI configuration changes. This catches broken workflow references; it does **not** replace importing the workflow into n8n and testing it with your own credentials.
 
 ## 🛠 Built with
 
