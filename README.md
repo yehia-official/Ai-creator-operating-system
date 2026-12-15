@@ -72,6 +72,8 @@ flowchart LR
 
 ```
 ai-creator-operating-system/
+├── .env.example
+├── docker-compose.yml
 ├── .github/
 │   └── workflows/
 │       └── validate-json.yml      ← automated workflow checks
@@ -80,8 +82,9 @@ ai-creator-operating-system/
 ├── workflow/
 │   └── ai-creator-operating-system.json   ← import this into n8n
 ├── docs/
-│   ├── SETUP.md          ← step-by-step setup + credentials table
-│   └── MODULES.md         ← what every one of the 40 modules does
+│   ├── SETUP.md          ← workflow credentials and configuration
+│   ├── DOCKER.md         ← persistent local n8n setup
+│   └── MODULES.md        ← what every one of the 40 modules does
 ├── CONTRIBUTING.md
 ├── LICENSE
 └── README.md
