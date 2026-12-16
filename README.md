@@ -49,18 +49,18 @@ flowchart LR
 
 The workflow is organized around a deliberate choice: it narrows the research pool to the **single best opportunity for the run**, rather than generating dozens of complete content packs. That keeps the pipeline focused and gives teams a clear review point before publishing.
 
-## Inside the 40-module workflow
+## Inside the 40 documented modules
 
 | Stage | Modules | What happens |
 | --- | ---: | --- |
-| **Triggers & initialization** | 3 | Daily schedule, manual run, webhook entry, and shared run context |
+| **Entry triggers** | 3 | Daily schedule, manual run, and webhook entry |
 | **Research collection** | 9 | Reddit, GitHub Trending, Google News, RSS, Product Hunt, Hacker News, YouTube, websites, and transcripts |
 | **Analysis & selection** | 6 | Deduplication, trend scoring, AI ranking with fallback, competitor analysis, keyword extraction, and SEO analysis |
 | **Content generation** | 9 | Script, titles, description, thumbnail prompt, LinkedIn, Facebook, Instagram, X/Twitter thread, and newsletter |
 | **Storage** | 6 | Notion, Google Sheets, Google Drive, Supabase, Airtable, and PostgreSQL |
 | **Reporting & monitoring** | 7 | Daily report, error notification, analytics, dashboard data, performance log, health monitor, and CEO summary |
 
-See [the module-by-module reference](docs/MODULES.md) for the role of every node.
+The 40-module count follows the [module-by-module reference](docs/MODULES.md). The exported workflow currently contains **64 executable n8n nodes plus 6 sticky-note annotations**; orchestration, routing, and helper nodes are grouped into the 40 documented modules, so the module count is not the raw node count.
 
 ### Research and decision flow
 
