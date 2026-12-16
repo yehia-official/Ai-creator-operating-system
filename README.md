@@ -1,124 +1,165 @@
 <div align="center">
- 
-<img width="1800" height="665" alt="AI Creator Operating System workflow architecture" src="https://github.com/user-attachments/assets/3444370a-bae7-4397-8df6-b1cd7c89f06f" />
- 
-# 🤖 AI Creator Operating System
 
-**A single, self-hosted n8n workflow that finds today's best content opportunity, writes a full 9-format content pack about it, stores it everywhere, and reports back to you — automatically, every day.**
+# AI Creator Operating System
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![n8n](https://img.shields.io/badge/built%20for-n8n-FF6D5A?logo=n8n&logoColor=white)](https://n8n.io)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-blue.svg)](CONTRIBUTING.md)
+### A research-to-content pipeline you can run, inspect, and own in n8n.
+
+**Turn a daily stream of ideas into one researched opportunity, a multi-channel content pack, connected storage, and operational reporting.**
+
+[![n8n](https://img.shields.io/badge/Powered%20by-n8n-EA4B71?logo=n8n&logoColor=white)](https://n8n.io/)
 [![Workflow validation](https://github.com/yehia-official/Ai-creator-operating-system/actions/workflows/validate-json.yml/badge.svg)](https://github.com/yehia-official/Ai-creator-operating-system/actions/workflows/validate-json.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
+[![40 modules](https://img.shields.io/badge/Workflow%20modules-40-6c63ff)](docs/MODULES.md)
+
+[See the pipeline](#-the-system-at-a-glance) · [Import it](#-get-it-running) · [Configure it](docs/SETUP.md) · [All 40 modules](docs/MODULES.md)
 
 </div>
 
 ---
 
-## What it does
+## The problem: content work is a pipeline, not a prompt.
 
-Every morning (or whenever you trigger it), this workflow runs a full content pipeline with **zero manual work**:
+Creators and content teams often repeat the same manual loop: scan sources, decide what matters, research competitors, write for several channels, copy the outputs into different tools, and then check whether the automation itself has failed.
 
-```
- COLLECT  →  ANALYZE & RANK  →  GENERATE CONTENT  →  STORE  →  REPORT
-```
+This project packages that loop as a **self-hosted n8n workflow**. It collects signals from multiple sources, ranks opportunities, selects one topic, generates a content pack, fans the results out to storage destinations, and sends operational reports.
 
-1. **Collects** raw signal from 9 sources: Reddit, GitHub Trending, Google News, RSS feeds, Product Hunt, Hacker News, YouTube, arbitrary websites, and video transcripts.
-2. **Deduplicates & scores** everything, then asks an LLM to rank opportunities by viral potential vs. competition — with an **automatic fallback model** if the primary AI call fails.
-3. **Generates a full content pack** for the single best opportunity of the day: a YouTube script, title options, description, thumbnail prompt, LinkedIn/Facebook/Instagram/Twitter posts, and a newsletter section — all in parallel.
-4. **Saves everything** to Notion, Google Sheets, Google Drive, Supabase, Airtable, and PostgreSQL at once (any one destination failing never blocks the others).
-5. **Reports back**: a daily HTML email with the day's opportunity, a CEO/founder summary email, analytics logging, and a self-monitoring check that emails you the moment anything breaks.
+It is a configurable workflow template — not a hosted SaaS product and not a promise of fully hands-off publishing. You connect the services you choose, configure credentials and IDs, test the run, and decide which branches to activate.
 
-## Why this exists
+## ✦ The system at a glance
 
-Built for solo creators, content teams, and educators who want a repeatable "idea → published-ready content" system instead of doing trend research and copywriting by hand every day.
-
-## Architecture
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/3444370a-bae7-4397-8df6-b1cd7c89f06f" alt="AI Creator Operating System workflow architecture" width="100%" />
+</p>
 
 ```mermaid
 flowchart LR
-    subgraph Triggers
-        A1[Manual Trigger]
-        A2[Daily Scheduler]
-        A3[Webhook Trigger]
-    end
-    subgraph Collect ["9 Collectors"]
-        B1[Reddit / GitHub / Google News]
-        B2[RSS / Product Hunt / Hacker News]
-        B3[YouTube / Website / Transcripts]
-    end
-    subgraph Analyze
-        C1[Dedupe → Trend Score]
-        C2[AI Ranking + Fallback Model]
-        C3[Competitor / Keyword / SEO]
-    end
-    subgraph Generate ["9 AI Generators"]
-        D1[Script, Title, Description, Thumbnail]
-        D2[LinkedIn, FB, IG, Twitter, Newsletter]
-    end
-    subgraph Store ["6 Destinations"]
-        E1[Notion, Sheets, Drive]
-        E2[Supabase, Airtable, Postgres]
-    end
-    subgraph Report
-        F1[Daily Email Report]
-        F2[CEO Summary + Health Monitor]
-    end
-
-    Triggers --> Collect --> Analyze --> Generate --> Store --> Report
+    A["Trigger<br/>Daily · Manual · Webhook"] --> B["Collect<br/>9 research sources"]
+    B --> C["Prepare signals<br/>Deduplicate · Score"]
+    C --> D["Rank<br/>AI + fallback model"]
+    D --> E["Select<br/>One opportunity"]
+    E --> F["Generate<br/>9 content formats"]
+    F --> G["Store<br/>6 destinations"]
+    G --> H["Report<br/>Daily · CEO · Health"]
 ```
 
-## 📦 What's in this repo
+The workflow is organized around a deliberate choice: it narrows the research pool to the **single best opportunity for the run**, rather than generating dozens of complete content packs. That keeps the pipeline focused and gives teams a clear review point before publishing.
 
+## Inside the 40-module workflow
+
+| Stage | Modules | What happens |
+| --- | ---: | --- |
+| **Triggers & initialization** | 3 | Daily schedule, manual run, webhook entry, and shared run context |
+| **Research collection** | 9 | Reddit, GitHub Trending, Google News, RSS, Product Hunt, Hacker News, YouTube, websites, and transcripts |
+| **Analysis & selection** | 6 | Deduplication, trend scoring, AI ranking with fallback, competitor analysis, keyword extraction, and SEO analysis |
+| **Content generation** | 9 | Script, titles, description, thumbnail prompt, LinkedIn, Facebook, Instagram, X/Twitter thread, and newsletter |
+| **Storage** | 6 | Notion, Google Sheets, Google Drive, Supabase, Airtable, and PostgreSQL |
+| **Reporting & monitoring** | 7 | Daily report, error notification, analytics, dashboard data, performance log, health monitor, and CEO summary |
+
+See [the module-by-module reference](docs/MODULES.md) for the role of every node.
+
+### Research and decision flow
+
+```mermaid
+flowchart TD
+    A["9 source collectors"] --> B["Normalize and deduplicate"]
+    B --> C["Engagement / trend signals"]
+    C --> D["AI opportunity ranking"]
+    D -->|Primary model fails| E["Fallback model"]
+    D --> F["Ranked opportunities"]
+    E --> F
+    F --> G["Threshold + top-N filtering"]
+    G --> H["One selected topic"]
 ```
-ai-creator-operating-system/
-├── .env.example
-├── docker-compose.yml
-├── .github/
-│   └── workflows/
-│       └── validate-json.yml      ← automated workflow checks
-├── scripts/
-│   └── validate_workflow.py       ← validate the exported n8n graph
-├── workflow/
-│   └── ai-creator-operating-system.json   ← import this into n8n
-├── docs/
-│   ├── SETUP.md          ← workflow credentials and configuration
-│   ├── DOCKER.md         ← persistent local n8n setup
-│   └── MODULES.md        ← what every one of the 40 modules does
-├── CONTRIBUTING.md
-├── LICENSE
-└── README.md
+
+### Content and delivery fan-out
+
+```mermaid
+flowchart TB
+    A["Selected opportunity"] --> B["9 parallel content generators"]
+    B --> C["Content pack"]
+    C --> D1["Notion"]
+    C --> D2["Google Sheets"]
+    C --> D3["Google Drive"]
+    C --> D4["Supabase"]
+    C --> D5["Airtable"]
+    C --> D6["PostgreSQL"]
+    C --> E["HTML report + CEO summary"]
 ```
 
-## 🚀 Quick start
+Storage branches are designed to run independently, so one destination can fail without automatically blocking the others. Your n8n execution history remains the place to inspect the actual result of each run.
 
-1. Open your n8n instance → **Workflows → Import from File**
-2. Select `workflow/ai-creator-operating-system.json`
-3. Follow **[docs/SETUP.md](docs/SETUP.md)** to create the required credentials (OpenAI, Claude, Notion, Google Sheets, etc.) and replace the 3 placeholder IDs (Notion database, Google Sheet, Airtable base)
-4. Activate the workflow, or hit **Manual Trigger** to test a single run
+## What you get from a run
 
-## Run n8n locally with Docker\n\nA Docker Compose configuration is included for a persistent local n8n instance. Start with [docs/DOCKER.md](docs/DOCKER.md). The container setup does not automatically import, configure, or activate the workflow; follow the import and credential steps in [docs/SETUP.md](docs/SETUP.md) after n8n is running.\n\n## 🧩 The 40 modules
+**Research:** collected source items, deduplicated signals, trend scores, ranking rationale, competitor context, and keyword/SEO estimates.
 
-See **[docs/MODULES.md](docs/MODULES.md)** for the full breakdown. High level:
+**A content pack:** a YouTube script, title options, description, thumbnail prompt, LinkedIn post, Facebook post, Instagram caption, X/Twitter thread, and newsletter section.
 
-| Layer | Modules |
-|---|---|
-| Triggers | Manual, Daily Scheduler, Webhook |
-| Collection | Reddit, GitHub Trending, Google News, RSS, Product Hunt, Hacker News, YouTube, Website Scraper, Transcript Downloader |
-| Analysis | Duplicate Remover, Trend Analyzer, AI Trend Ranking, Competitor Analyzer, Keyword Extractor, SEO Analyzer |
-| Content | YouTube Script, Thumbnail Prompt, Description, Title, LinkedIn, Facebook, Instagram, Twitter Thread, Newsletter |
-| Storage | Notion, Google Sheets, Google Drive, Supabase, Airtable, PostgreSQL |
-| Reporting | Daily HTML Report, Error Notification, Analytics, Dashboard, Performance Logger, Health Monitor, CEO Summary |
+**Operations:** destination writes, run analytics, performance metadata, daily email, CEO summary, and workflow error/health notifications.
 
-## ⚙️ Requirements
+Outputs are generated drafts. Review facts, sources, brand voice, rights, and platform requirements before publishing.
 
-- A self-hosted or cloud [n8n](https://n8n.io) instance (v1.x+)
-- API keys/accounts for whichever services you want active: OpenAI, Anthropic (Claude), Notion, Google (Sheets + Drive), Supabase, Airtable, PostgreSQL, an SMTP account
-- You don't need *all* of them — disconnect/delete any storage or AI branch you don't want to use
+## 🚀 Get it running
 
-## ✅ Automated validation
+### Prerequisites
 
-The repository includes a dependency-free Python check that validates the exported workflow before it is merged. It checks JSON syntax, required trigger types, node IDs and names, code-node content, credential references, and every connection's source and destination.
+- An n8n v1.x instance (self-hosted or cloud).
+- API credentials for the collectors, AI providers, storage destinations, and mail services you intend to use.
+- The required database/document IDs for any storage branch you enable.
+- A transcript service endpoint and credential if you use the transcript collector.
+
+### 1. Import the workflow
+
+In n8n, open **Workflows → Import from File** and select:
+
+```text
+workflow/ai-creator-operating-system.json
+```
+
+### 2. Configure the three placeholder IDs
+
+Replace the placeholders in these nodes with your own identifiers:
+
+| Node | Field |
+| --- | --- |
+| Notion Storage | Database ID |
+| Google Sheets Storage | Document ID |
+| Airtable Storage | Base ID |
+
+### 3. Add credentials
+
+The workflow expects named credentials for its integrations. The setup guide lists the exact names and types for OpenAI, Anthropic, GitHub, Product Hunt, YouTube, transcript service, Notion, Google Sheets/Drive, Supabase, Airtable, PostgreSQL, SMTP, and the n8n API.
+
+You do **not** need every integration. Remove or disconnect collectors, AI branches, storage destinations, or reports you will not use, and create credentials only for the branches you keep.
+
+### 4. Configure the run
+
+Open **Init Run Context** to adjust model names, opportunity threshold, top-N selection, subreddit lists, RSS feeds, and other defaults. Update the recipient addresses in the email nodes.
+
+### 5. Test before scheduling
+
+Run the workflow with **Manual Trigger** first. Verify credentials, permissions, source responses, generated output, storage writes, and report recipients. Only then activate the Daily Scheduler.
+
+The schedule defaults to **06:00 in the timezone configured for your n8n workflow/instance**. Change the cron expression and timezone to match your operating hours.
+
+For a persistent local n8n instance, follow [the Docker guide](docs/DOCKER.md). Docker Compose starts n8n; it does not automatically import, credential, configure, or activate this workflow.
+
+## Configuration references
+
+- [Setup guide](docs/SETUP.md) — credential names, placeholder IDs, recipients, and run settings.
+- [Docker guide](docs/DOCKER.md) — persistent local n8n environment.
+- [Module reference](docs/MODULES.md) — detailed explanation of all 40 modules.
+- [Workflow export](workflow/ai-creator-operating-system.json) — importable n8n JSON.
+
+## Reliability and testing
+
+The repository includes a dependency-free Python validator for the exported workflow. It checks:
+
+- JSON syntax and the workflow root.
+- Required trigger types.
+- Node names, IDs, types, parameters, and Code node content.
+- Credential reference shapes.
+- Duplicate node names and IDs.
+- Connection sources, destinations, types, and target indexes.
 
 Run it locally:
 
@@ -126,22 +167,33 @@ Run it locally:
 python3 scripts/validate_workflow.py
 ```
 
-GitHub Actions runs the same check when the workflow export, validator, or CI configuration changes. This catches broken workflow references; it does **not** replace importing the workflow into n8n and testing it with your own credentials.
+GitHub Actions runs the same structural validation when relevant workflow, validator, or CI files change.
 
-## 🛠 Built with
+**Important:** this test validates the exported workflow's structure. It does not connect to your services, validate your credentials, prove that APIs are available, or execute an n8n run. Test the imported workflow in your own n8n environment with safe data.
 
-Designed and engineered by **Yehia Mohammed** — Software Engineer & AI Product Builder.
+## Security and operational notes
 
-## 📄 License
+- Store API keys in n8n Credentials, not in workflow parameters or committed files.
+- Use least-privilege credentials for each integration.
+- Treat research and generated content as untrusted input until reviewed.
+- Avoid sending customer, confidential, or regulated data to external models or storage providers unless your policies permit it.
+- Configure SMTP recipients and the n8n API access intentionally.
+- Monitor provider quotas, rate limits, and API changes; a connector can change independently of this workflow.
 
-MIT — free to use, modify, and redistribute. See [LICENSE](LICENSE).
+## Contributing
 
-## 🤝 Contributing
+Focused improvements, sanitized bug reports, and additional workflow-validation fixtures are welcome. Please open an issue with the n8n version, the affected node/branch, and redacted diagnostic context. Never attach credentials or production workflow exports containing sensitive data.
 
-Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ---
 
 <div align="center">
-<sub>استمتع بالرحلة 🚀</sub>
+
+**One focused opportunity. Nine useful formats. A workflow your team can inspect and own.**
+
+Built by [Yehia Mohammed](https://github.com/yehia-official) · Software Engineer & AI Product Builder
+
 </div>
