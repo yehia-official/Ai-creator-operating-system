@@ -17,7 +17,12 @@
 
 ---
 
-## The problem: content work is a pipeline, not a prompt.
+## 
+<p align="center">
+  <img src="assets/readme-hero.svg" alt="AI Creator Operating System pipeline" width="100%" />
+</p>
+
+The problem: content work is a pipeline, not a prompt.
 
 Creators and content teams often repeat the same manual loop: scan sources, decide what matters, research competitors, write for several channels, copy the outputs into different tools, and then check whether the automation itself has failed.
 
